@@ -23,7 +23,7 @@ export const accountsQuery = queryOptions({
 });
 export const libraryQuery = queryOptions({
   queryKey: ["library"],
-  queryFn: async () => { const { data, error } = await supabase.from("user_library").select("*, games(id, title, cover_url, store_id, store_url, genre, release_date)").order("updated_at", { ascending: false }); if (error) throw error; return data; },
+  queryFn: async () => { const { data, error } = await supabase.from("user_library").select("*, games(id, title, cover_url, store_id, store_url, genre, release_date, offers(offer_type, verification_status, is_active))").order("updated_at", { ascending: false }); if (error) throw error; return data; },
 });
 export const queueQuery = queryOptions({
   queryKey: ["queue"],
@@ -45,3 +45,21 @@ export const lastScanQuery = queryOptions({
   queryKey: ["lastScan"],
   queryFn: async () => { const { data, error } = await supabase.from("scan_jobs").select("*").order("started_at", { ascending: false }).limit(1); if (error) throw error; return data[0] ?? null; },
 });
+export const profileQuery = queryOptions({
+  queryKey: ["profile"],
+  queryFn: async () => { const { data, error } = await supabase.from("profiles").select("*").maybeSingle(); if (error) throw error; return data; },
+});
+export const integrationLogsQuery = queryOptions({
+  queryKey: ["integrationLogs"],
+  queryFn: async () => { const { data, error } = await supabase.from("integration_logs").select("*").order("created_at", { ascending: false }).limit(30); if (error) throw error; return data; },
+});
+export function gameQuery(id: string) {
+  return queryOptions({
+    queryKey: ["game", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("games").select("*, offers(*)").eq("id", id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+}

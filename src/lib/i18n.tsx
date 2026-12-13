@@ -90,6 +90,19 @@ const dict = {
   allStatuses: { ar: "كل الحالات", en: "All statuses" },
   back: { ar: "رجوع", en: "Back" },
   selfReported: { ar: "مؤكَّد من قبلك (غير موثّق من المتجر)", en: "Confirmed by you (not store-verified)" },
+  save: { ar: "حفظ", en: "Save" },
+  cancel: { ar: "إلغاء", en: "Cancel" },
+  disconnect: { ar: "قطع الاتصال", en: "Disconnect" },
+  noAutoClaim: { ar: "لا يوجد حالياً أي متجر يدعم المطالبة التلقائية الرسمية. افتح صفحة المتجر وطالب باللعبة بنفسك.", en: "No store currently supports an official automatic claim. Open the store page and claim it yourself." },
+  verifiedOnly: { ar: "العروض الموثّقة فقط يمكنها دخول قائمة المطالبة.", en: "Only verified offers can enter the claim queue." },
+  assistantHint: { ar: "يجيب من عروضك ومكتبتك الحقيقية، ولا ينفذ مطالبات أو شراء.", en: "Answers from your real offers and library; it cannot claim or buy games." },
+  allGenres: { ar: "كل الأنواع", en: "All genres" },
+  title: { ar: "الاسم", en: "Title" },
+  updated: { ar: "آخر تحديث", en: "Recently updated" },
+  releaseDate: { ar: "تاريخ الإصدار", en: "Release date" },
+  displayName: { ar: "الاسم المعروض", en: "Display name" },
+  onboarding: { ar: "إعداد حسابك", en: "Set up your account" },
+  finish: { ar: "إنهاء والانتقال للوحة", en: "Finish and open dashboard" },
 } as const;
 
 export type Key = keyof typeof dict;
