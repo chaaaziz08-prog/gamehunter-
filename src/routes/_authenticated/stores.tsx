@@ -12,7 +12,11 @@ import { useI18n } from "@/lib/i18n";
 const officialUrls: Record<string, string> = { epic: "https://store.epicgames.com/", steam: "https://store.steampowered.com/", gog: "https://www.gog.com/", amazon: "https://gaming.amazon.com/", ubisoft: "https://ubisoftconnect.com/", itch: "https://itch.io/" };
 export const Route = createFileRoute("/_authenticated/stores")({
   head: () => ({ meta: [{ title: "اتصالات المتاجر — GameHunter AI" }, { name: "description", content: "حالة مصادر الاكتشاف وقدرات الاتصال والمطالبة لكل متجر." }, { property: "og:title", content: "Store Connections — GameHunter AI" }, { property: "og:description", content: "Transparent store integration and capability status." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  loader: ({ context }) => Promise.all([storesQuery, accountsQuery, integrationLogsQuery].map((q) => context.queryClient.ensureQueryData(q))),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(storesQuery),
+    context.queryClient.ensureQueryData(accountsQuery),
+    context.queryClient.ensureQueryData(integrationLogsQuery),
+  ]),
   errorComponent: RouteError, notFoundComponent: RouteNotFound, component: StoresPage,
 });
 function StoresPage() {

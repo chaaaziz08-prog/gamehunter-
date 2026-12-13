@@ -12,7 +12,10 @@ import { useI18n, type Key } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/automation")({
   head: () => ({ meta: [{ title: "إعدادات الأتمتة — GameHunter AI" }, { name: "description", content: "وضع الأتمتة والمتاجر المفعلة وتفضيلات الإشعارات." }, { property: "og:title", content: "Automation Settings — GameHunter AI" }, { property: "og:description", content: "Control discovery, claim approvals and notifications." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  loader: ({ context }) => Promise.all([settingsQuery, storesQuery].map((q) => context.queryClient.ensureQueryData(q))),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(settingsQuery),
+    context.queryClient.ensureQueryData(storesQuery),
+  ]),
   errorComponent: RouteError, notFoundComponent: RouteNotFound, component: AutomationPage,
 });
 const defaultSettings = { mode: "AUTO", scan_frequency: "daily", enabled_stores: ["epic", "steam", "gog", "ubisoft", "itch"], notify_new: true, notify_claimed: true, notify_expiring: true, notify_failed: true, notify_auth: true };

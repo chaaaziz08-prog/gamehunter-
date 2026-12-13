@@ -13,7 +13,10 @@ import { useI18n, type Key } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({ meta: [{ title: "إعداد الحساب — GameHunter AI" }, { name: "description", content: "اختر اللغة ووضع الأتمتة وابدأ اكتشاف الألعاب بأمان." }, { property: "og:title", content: "Onboarding — GameHunter AI" }, { property: "og:description", content: "Set up your safe game-discovery preferences." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  loader: ({ context }) => Promise.all([profileQuery, settingsQuery].map((q) => context.queryClient.ensureQueryData(q))),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(profileQuery),
+    context.queryClient.ensureQueryData(settingsQuery),
+  ]),
   errorComponent: RouteError, notFoundComponent: RouteNotFound, component: Onboarding,
 });
 function Onboarding() {

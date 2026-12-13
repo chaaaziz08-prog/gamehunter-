@@ -12,7 +12,10 @@ import { useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/security")({
   head: () => ({ meta: [{ title: "الأمان والخصوصية — GameHunter AI" }, { name: "description", content: "حماية الجلسة واللغة والمنطقة الزمنية وقواعد بيانات الاعتماد." }, { property: "og:title", content: "Security — GameHunter AI" }, { property: "og:description", content: "Session, credential and privacy controls." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  loader: ({ context }) => Promise.all([accountsQuery, profileQuery].map((q) => context.queryClient.ensureQueryData(q))),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(accountsQuery),
+    context.queryClient.ensureQueryData(profileQuery),
+  ]),
   errorComponent: RouteError, notFoundComponent: RouteNotFound, component: SecurityPage,
 });
 function SecurityPage() {

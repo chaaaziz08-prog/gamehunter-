@@ -13,7 +13,13 @@ import { PageHeader, Pill, storeNames, Empty, RouteError, RouteNotFound } from "
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "لوحة التحكم — GameHunter AI" }, { name: "description", content: "إحصاءات العروض والمكتبة وحالة المتاجر والفحص اليومي." }, { property: "og:title", content: "GameHunter AI Dashboard" }, { property: "og:description", content: "Live free-game discovery and collection status." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  loader: ({ context }) => Promise.all([offersQuery, storesQuery, libraryQuery, queueQuery, lastScanQuery].map((q) => context.queryClient.ensureQueryData(q))),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(offersQuery),
+    context.queryClient.ensureQueryData(storesQuery),
+    context.queryClient.ensureQueryData(libraryQuery),
+    context.queryClient.ensureQueryData(queueQuery),
+    context.queryClient.ensureQueryData(lastScanQuery),
+  ]),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: Dashboard,

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -14,11 +14,7 @@ export const Route = createFileRoute("/_authenticated/game/$id")({
     const image = loaderData?.cover_url?.startsWith("https://") ? loaderData.cover_url : null;
     return { meta: [{ title: `${loaderData?.title ?? "تفاصيل اللعبة"} — GameHunter AI` }, { name: "description", content: loaderData?.description?.slice(0, 180) || "تفاصيل اللعبة والعروض وحالة التحقق." }, { property: "og:title", content: `${loaderData?.title ?? "Game details"} — GameHunter AI` }, { property: "og:description", content: loaderData?.description?.slice(0, 180) || "Game offers and verification details." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: image ? "summary_large_image" : "summary" }, ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : [])] };
   },
-  loader: async ({ context, params }) => {
-    const game = await context.queryClient.ensureQueryData(gameQuery(params.id));
-    if (!game) throw notFound();
-    return game;
-  },
+  loader: ({ context, params }) => context.queryClient.ensureQueryData(gameQuery(params.id)),
   errorComponent: RouteError, notFoundComponent: RouteNotFound, component: GameDetails,
 });
 function GameDetails() {
