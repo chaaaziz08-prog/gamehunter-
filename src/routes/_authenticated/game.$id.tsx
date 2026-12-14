@@ -10,11 +10,19 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/game/$id")({
-  head: ({ loaderData }) => {
-    const image = loaderData?.cover_url?.startsWith("https://") ? loaderData.cover_url : null;
-    return { meta: [{ title: `${loaderData?.title ?? "تفاصيل اللعبة"} — GameHunter AI` }, { name: "description", content: loaderData?.description?.slice(0, 180) || "تفاصيل اللعبة والعروض وحالة التحقق." }, { property: "og:title", content: `${loaderData?.title ?? "Game details"} — GameHunter AI` }, { property: "og:description", content: loaderData?.description?.slice(0, 180) || "Game offers and verification details." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: image ? "summary_large_image" : "summary" }, ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : [])] };
+  head: () => ({
+    meta: [
+      { title: "تفاصيل اللعبة — GameHunter AI" },
+      { name: "description", content: "تفاصيل اللعبة والعروض المتاحة ومصادر التحقق ومواعيد الانتهاء." },
+      { property: "og:title", content: "Game details — GameHunter AI" },
+      { property: "og:description", content: "Game offers, verification sources and expiry details." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  loader: async ({ context, params }) => {
+    return await context.queryClient.ensureQueryData(gameQuery(params.id));
   },
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(gameQuery(params.id)),
   errorComponent: RouteError, notFoundComponent: RouteNotFound, component: GameDetails,
 });
 function GameDetails() {
