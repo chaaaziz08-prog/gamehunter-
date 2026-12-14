@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { adapters, type DiscoveredOffer } from "./adapters.server";
+import { isClaimEligible, isExpiringSoon } from "./scan-rules";
 
 type Admin = SupabaseClient<Database>;
 
@@ -35,6 +36,7 @@ export async function runScan(admin: Admin, trigger: string, userId: string | nu
   await admin.from("offers").update({ is_active: false }).lt("ends_at", new Date().toISOString()).eq("is_active", true);
 
   await processUsers(admin, newOfferIds);
+  await processExpiring(admin);
   await admin.from("scan_jobs").update({ status: "done", finished_at: new Date().toISOString(), games_found: total, new_offers: newOfferIds.length }).eq("id", job.id);
   return { jobId: job.id, gamesFound: total, newOffers: newOfferIds.length };
 }
@@ -70,7 +72,7 @@ export async function processUsers(admin: Admin, newOfferIds: string[]) {
     for (const o of offers ?? []) {
       if (!s.enabled_stores.includes(o.store_id)) continue;
       const title = o.games?.title ?? "";
-      const eligible = o.verification_status === "verified" && (o.offer_type === "temporary_free_to_keep" || o.offer_type === "permanent_free");
+      const eligible = isClaimEligible(o);
       if (eligible && s.mode !== "MONITOR") {
         const { data: owned } = await admin.from("user_library").select("id").eq("user_id", s.user_id).eq("game_id", (await gameIdOf(admin, o.id)) ?? "").maybeSingle();
         const status = owned ? "already_owned" : s.mode === "APPROVAL" ? "approval_required" : "unsupported";
@@ -79,6 +81,29 @@ export async function processUsers(admin: Admin, newOfferIds: string[]) {
       if (s.notify_new && o.verification_status === "verified") {
         await admin.from("notifications").insert({ user_id: s.user_id, kind: "new_offer", title, body: o.store_id, link: `/offers` });
       }
+    }
+  }
+}
+
+/** Notify once per user and offer when an official free-to-keep offer ends within 24 hours. */
+async function processExpiring(admin: Admin, now = new Date()) {
+  const [{ data: offers }, { data: settings }] = await Promise.all([
+    admin.from("offers").select("id, game_id, store_id, ends_at, offer_type, verification_status, games(title)").eq("is_active", true).eq("verification_status", "verified").not("ends_at", "is", null),
+    admin.from("automation_settings").select("user_id, enabled_stores, notify_expiring").eq("notify_expiring", true),
+  ]);
+  for (const s of settings ?? []) {
+    for (const o of offers ?? []) {
+      if (!s.enabled_stores.includes(o.store_id) || !isClaimEligible(o) || !isExpiringSoon(o.ends_at, now)) continue;
+      const link = `/game/${o.game_id}`;
+      const { data: existing } = await admin.from("notifications").select("id").eq("user_id", s.user_id).eq("kind", "expiring").eq("link", link).maybeSingle();
+      if (existing) continue;
+      await admin.from("notifications").insert({
+        user_id: s.user_id,
+        kind: "expiring",
+        title: o.games?.title ?? "Offer expiring soon",
+        body: `${o.store_id} · ${o.ends_at}`,
+        link,
+      });
     }
   }
 }

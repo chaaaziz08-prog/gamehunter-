@@ -1,24 +1,39 @@
-# GameHunter Command Center
+# GameHunter AI
 
-Build the app described in the attached spec: "Build GameHunter AI — Autonomous Free PC Game Collector". Follow the full spec in the attached file exactly, including its staged development rules (start by building Stage 1 completely, then continue through the stages without replacing functional code with mockups), its security rules (never purchase games, never bypass store protections, never claim ownership without verification, never expose private credentials, never fabricate integration support), Arabic RTL default with English LTR, Africa/Algiers timezone, and the premium dark gaming visual style it describes.
+Arabic-first, mobile-ready free PC game discovery and collection tracker. The web app includes English LTR support, an authenticated dashboard, real offer discovery, a personal library, claim tracking, store health, notifications, automation preferences, and a data-grounded AI assistant.
 
-This project was built with [Lovable](https://lovable.dev).
+## What is live
 
-## Build with Lovable
+- Real discovery from Epic's public promotion feed and GamerPower's public giveaway feed.
+- Officially verified Epic free-to-keep offers are separated from third-party reports.
+- Manual and daily scanning; the daily job runs at 05:00 UTC, equivalent to 06:00 Africa/Algiers.
+- Personal library, claim queue, claim history, notification preferences, and per-user access rules.
+- Arabic RTL by default and English LTR on demand.
+- AI answers grounded in current offers, library, queue, stores, settings, and scan records.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/8a486d93-21fe-41d2-bda7-cebf99939a5b).
+## Claiming and ownership truth
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+No currently connected store provides an authorized automatic claim operation or ownership-verification integration. Every store therefore reports `claim_supported=false` and `ownership_check_supported=false`; the app does not simulate a successful claim.
 
-## Development
+The queue only accepts verified free-to-keep offers. Users open the official store page, complete any required sign-in, CAPTCHA, or two-factor verification there, and then confirm the result in GameHunter AI. That confirmation is stored as `self_reported`, with `ownership_verified=false`. It never becomes store-verified automatically.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+The app never purchases games, stores store passwords in ordinary forms, exposes session credentials, or bypasses store protections. Automatic claiming remains unavailable until a store connection and supported claim/ownership operations can be implemented and verified without violating these rules.
+
+## Android and PWA
+
+The installable web manifest, mobile-safe navigation, application icon, splash configuration, push-notification configuration, external store links, and Capacitor package identity are prepared:
+
+- App name: `GameHunter AI`
+- Package ID: `com.gamehunter.ai`
+- Web output: `dist/client`
+
+No Android project or APK has been generated or tested in this environment. The Capacitor configuration alone is not an Android build.
+
+## Checks
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+oj typecheck -b --noEmit
+bunx vitest run --maxWorkers=2
 ```
+
+The tests cover route matching, the 06:00 Algiers schedule, claim eligibility, and the 24-hour expiring-offer notification window.

@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ArrowRight, ExternalLink, Check, Library, CalendarDays, BadgeCheck, Hash } from "lucide-react";
 import { gameQuery } from "@/lib/queries";
-import { recordOwnership } from "@/lib/actions";
+import { recordOwnership } from "@/lib/gh.functions";
 import { Empty, PageHeader, Pill, RouteError, RouteNotFound, storeNames } from "@/components/gh/ui";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -31,10 +32,11 @@ function GameDetails() {
   const { data: game } = useSuspenseQuery(gameQuery(id));
   const [busy, setBusy] = useState(false);
   const qc = useQueryClient();
+  const record = useServerFn(recordOwnership);
   if (!game) return <Empty text="Not found / غير موجود" />;
   async function mark(kind: "claimed" | "already_owned", offerId: string | null, storeId: string) {
     setBusy(true);
-    try { await recordOwnership({ gameId: game!.id, offerId, title: game!.title, storeId, kind }); toast.success(t("saved")); await Promise.all([qc.invalidateQueries({ queryKey: ["library"] }), qc.invalidateQueries({ queryKey: ["queue"] }), qc.invalidateQueries({ queryKey: ["history"] })]); }
+    try { await record({ data: { gameId: game!.id, offerId, title: game!.title, storeId, kind } }); toast.success(t("saved")); await Promise.all([qc.invalidateQueries({ queryKey: ["library"] }), qc.invalidateQueries({ queryKey: ["queue"] }), qc.invalidateQueries({ queryKey: ["history"] }), qc.invalidateQueries({ queryKey: ["notifications"] })]); }
     catch (e) { toast.error(e instanceof Error ? e.message : "Error"); }
     finally { setBusy(false); }
   }
