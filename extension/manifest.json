@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "GameHunter AI — Epic Claim Assistant",
+  "version": "1.0.0",
+  "description": "Browser-assisted Epic free-game claims with a strict zero-price checkout gate.",
+  "permissions": ["activeTab", "storage", "tabs"],
+  "host_permissions": ["https://store.epicgames.com/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": { "48": "icon-48.png", "128": "icon-128.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://store.epicgames.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "icons": { "48": "icon-48.png", "128": "icon-128.png" }
+}

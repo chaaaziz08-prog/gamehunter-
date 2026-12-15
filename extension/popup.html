@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GameHunter AI — Epic</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icon-48.png" alt="" width="40" height="40">
+      <div><h1>GameHunter AI</h1><p id="subtitle">مساعد مطالبة Epic</p></div>
+      <button id="language" class="ghost" type="button">EN</button>
+    </header>
+    <section class="safety">
+      <strong id="safetyTitle">حماية من الشراء</strong>
+      <p id="safetyText">لن يضغط تأكيد الطلب إلا عند ظهور إجمالي صفر بوضوح. يتوقف عند CAPTCHA والتحقق الأمني.</p>
+    </section>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <button id="start" class="primary" type="button">ابدأ المطالبة الآمنة</button>
+    <button id="open" class="secondary" type="button">افتح ألعاب Epic المجانية</button>
+    <details>
+      <summary id="activityTitle">آخر النتائج</summary>
+      <ul id="activity"></ul>
+    </details>
+    <p id="privacy" class="privacy">لا تصل الإضافة إلى كلمة مرورك ولا ترسل الجلسة أو النتائج إلى GameHunter AI.</p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

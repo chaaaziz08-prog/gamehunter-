@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- The Epic claim assistant is a standalone Manifest V3 extension in `extension/`, compiled from `extension/src/` into the package root, because store-page claiming requires the user's signed-in browser session and cannot run in the web server.
